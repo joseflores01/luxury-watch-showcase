@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rolex Submariner Date — Interactive Luxury Horology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Michroma&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Variables for Colorways & Lume */
+        :root {
+            --bg-spotlight: #1a1c20;
+            --bg-edge: #08090a;
+            --dial-color: #0b0c0e;
+            --dial-gradient-inner: #17191d;
+            --dial-gradient-outer: #050607;
+            --bezel-color: #101113;
+            --bezel-edge: #24262a;
+            --bezel-numeral: #e2e5e9;
+            --lume-fill: #f7faf7;
+            --lume-glow: rgba(0, 210, 255, 0);
+            --lume-drop: none;
+            --case-brightness: 1;
+            --ambient-opacity: 1;
+        }
+
+        /* Starbucks / Kermit Colorway */
+        [data-colorway="starbucks"] {
+            --dial-color: #0b0c0e;
+            --dial-gradient-inner: #17191d;
+            --dial-gradient-outer: #050607;
+            --bezel-color: #005638;
+            --bezel-edge: #003b25;
+            --bezel-numeral: #eef2f0;
+        }
+
+        /* Omega Seamaster Green ("Seaweed") Colorway */
+        body.seamaster-mode[data-colorway="starbucks"] {
+            --dial-color: #0a3b2c;
+            --dial-gradient-inner: #125c45;
+            --dial-gradient-outer: #052118;
+            --bezel-color: #084231;
+            --bezel-edge: #04241a;
+            --bezel-numeral: #eef2f0;
+        }
+
+        /* Smurf / Blue Colorway */
+        [data-colorway="smurf"] {
+            --dial-color: #0a2e5c;
+            --dial-gradient-inner: #164b8c;
+            --dial-gradient-outer: #061c38;
+            --bezel-color: #09356b;
+            --bezel-edge: #052042;
+            --bezel-numeral: #f0f4f8;
+        }
+
+        /* Lume Mode (Chromalight Blue-Green) */
+        .lume-active {
+            --bg-spotlight: #05080f;
+            --bg-edge: #010204;
+            --lume-fill: #4deeff;
+            --lume-glow: rgba(45, 226, 255, 0.85);
+            --case-brightness: 0.28;
+            --ambient-opacity: 0.25;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 42%, var(--bg-spotlight) 0%, var(--bg-edge) 72%);
+            color: #e5e7eb;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.8s ease;
+        }
+
+        /* Responsive Stage Scaling */
+        .watch-stage {
+            position: relative;
+            width: min(88vw, 82vh, 620px);
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: filter 0.8s ease;
+            filter: brightness(var(--case-brightness));
+            margin-bottom: 44px;
+        }
+
+        /* Keep lume glowing vividly above the dimmed case */
+        .lume-active .watch-stage {
+            filter: brightness(1);
+        }
+
+        .watch-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 38px 56px rgba(0, 0, 0, 0.88))
+                    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
+            transition: filter 0.8s ease;
+        }
+
+        .lume-active .watch-svg {
+            filter: drop-shadow(0 38px 50px rgba(0, 0, 0, 0.95));
+        }
+
+        /* Dim metallic elements in Lume mode */
+        .metallic-layer {
+            transition: filter 0.8s ease, opacity 0.8s ease;
+        }
+
+        .lume-active .metallic-layer {
+            filter: brightness(0.22) contrast(1.1);
+        }
+
+        .dial-surface {
+            fill: url(#dialGrad);
+            transition: filter 0.8s ease;
+        }
+
+        .lume-active .dial-surface {
+            filter: brightness(0.18);
+        }
+
+        .bezel-insert {
+            fill: var(--bezel-color);
+            transition: fill 0.5s ease, filter 0.8s ease;
+        }
+
+        .lume-active .bezel-insert {
+            filter: brightness(0.2);
+        }
+
+        .bezel-numeral {
+            fill: var(--bezel-numeral);
+            transition: fill 0.5s ease, opacity 0.8s ease;
+        }
+
+        .lume-active .bezel-numeral {
+            opacity: 0.25;
+        }
+
+        /* Lume Element Styling */
+        .lume-element {
+            fill: var(--lume-fill);
+            transition: fill 0.6s ease, filter 0.6s ease;
+        }
+
+        .lume-active .lume-element {
+            fill: #5ef2ff;
+            filter: url(#chromalightGlow);
+        }
+
+        /* Omega Seamaster Specific Styling */
+        .seamaster-mode #rolex-bezel,
+        .seamaster-mode #rolex-dial,
+        .seamaster-mode #rolex-hands {
+            display: none;
+        }
+
+        .submariner-mode #omega-bezel,
+        .submariner-mode #omega-dial,
+        .submariner-mode #omega-hands {
+            display: none;
+        }
+
+        /* Interactive Bezel Cursor */
+        #bezel-rotator {
+            cursor: grab;
+            transform-origin: 250px 330px;
+            transition: transform 0.04s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        #bezel-rotator:active {
+            cursor: grabbing;
+        }
+
+        /* Subtle Ambient Light Sheen */
+        .sapphire-glare {
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+            opacity: var(--ambient-opacity);
+        }
+
+        /* Bottom Control Bar */
+        .control-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: rgba(18, 20, 24, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 9999px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+            z-index: 50;
+            max-width: 94vw;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .ctrl-btn.active {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.08);
+        }
+
+        .ctrl-btn.lume-btn.active {
+            background: rgba(0, 217, 255, 0.18);
+            color: #7eeeff;
+            border-color: rgba(0, 217, 255, 0.55);
+            box-shadow: 0 0 14px rgba(0, 217, 255, 0.28);
+        }
+
+        .swatch {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* Scalable Watch Gallery Dock (Ready for many watch faces) */
+        .watch-gallery {
+            position: fixed;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(16, 18, 22, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+            z-index: 45;
+            max-height: 76vh;
+            overflow-y: auto;
+        }
+
+        .watch-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 82px;
+            padding: 10px 6px 8px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.24s ease;
+        }
+
+        .watch-card:hover {
+            background: rgba(255, 255, 255, 0.09);
+            color: #f3f4f6;
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .watch-card.active {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.42);
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+        }
+
+        .thumb-svg {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        .watch-card-brand {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0.65;
+            line-height: 1;
+        }
+
+        .watch-card-name {
+            font-size: 10.5px;
+            font-weight: 600;
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .watch-gallery {
+                left: 50%;
+                top: 14px;
+                transform: translateX(-50%);
+                flex-direction: row;
+                max-width: 94vw;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 6px;
+                border-radius: 16px;
+            }
+            .watch-card {
+                flex-direction: row;
+                width: auto;
+                padding: 6px 10px 6px 6px;
+                gap: 8px;
+                white-space: nowrap;
+            }
+            .thumb-svg {
+                width: 30px;
+                height: 30px;
+            }
+            .hint-pill {
+                display: none;
+            }
+        }
+
+        .hint-pill {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 5px 14px;
+            border-radius: 9999px;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+    </style>
+</head>
+<body data-colorway="classic" class="submariner-mode">
+
+    <!-- Subtle Top Hint -->
+    <div class="hint-pill" id="hint-pill">Drag or scroll bezel counter-clockwise • 120 clicks</div>
+
+    <!-- Watch Showcase Container -->
+    <main class="watch-stage">
+        <svg class="watch-svg" id="watch-svg" viewBox="42 122 416 416" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Brushed 904L Stainless Steel Gradients -->
+                <linearGradient id="steelHorizontal" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6c7075"/>
+                    <stop offset="12%" stop-color="#b4b9bf"/>
+                    <stop offset="22%" stop-color="#e4e7ea"/>
+                    <stop offset="32%" stop-color="#a2a7ad"/>
+                    <stop offset="50%" stop-color="#cfd3d7"/>
+                    <stop offset="68%" stop-color="#9a9fa5"/>
+                    <stop offset="80%" stop-color="#e8ebee"/>
+                    <stop offset="92%" stop-color="#9ea3a8"/>
+                    <stop offset="100%" stop-color="#5d6166"/>
+                </linearGradient>
+
+                <linearGradient id="steelVertical" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#d8dce0"/>
+                    <stop offset="18%" stop-color="#8b9096"/>
+                    <stop offset="45%" stop-color="#e2e5e8"/>
+                    <stop offset="55%" stop-color="#b0b5bb"/>
+                    <stop offset="85%" stop-color="#6b7075"/>
+                    <stop offset="100%" stop-color="#c6cbd0"/>
+                </linearGradient>
+
+                <linearGradient id="steelPolished" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f2f4f6"/>
+                    <stop offset="28%" stop-color="#9aa0a6"/>
+                    <stop offset="50%" stop-color="#ffffff"/>
+                    <stop offset="72%" stop-color="#70757a"/>
+                    <stop offset="100%" stop-color="#d2d6db"/>
+                </linearGradient>
+
+                <linearGradient id="crownMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#63676c"/>
+                    <stop offset="15%" stop-color="#eceff2"/>
+                    <stop offset="35%" stop-color="#9aa0a6"/>
+                    <stop offset="50%" stop-color="#f5f7f9"/>
+                    <stop offset="70%" stop-color="#7b8086"/>
+                    <stop offset="90%" stop-color="#cfd4d9"/>
+                    <stop offset="100%" stop-color="#4e5257"/>
+                </linearGradient>
+
+                <!-- Dynamic Dial Radial Gradient -->
+                <radialGradient id="dialGrad" cx="46%" cy="40%" r="62%">
+                    <stop offset="0%" stop-color="var(--dial-gradient-inner)"/>
+                    <stop offset="58%" stop-color="var(--dial-color)"/>
+                    <stop offset="100%" stop-color="var(--dial-gradient-outer)"/>
+                </radialGradient>
+
+                <!-- Cerachrom Bezel Gloss Gradient -->
+                <linearGradient id="bezelSheen" x1="15%" y1="5%" x2="85%" y2="95%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+                    <stop offset="35%" stop-color="rgba(255,255,255,0.03)"/>
+                    <stop offset="65%" stop-color="rgba(0,0,0,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.14)"/>
+                </linearGradient>
+
+                <!-- Brushed Metal Fine Texture Filter -->
+                <filter id="brushedTexture" x="0%" y="0%" width="100%" height="100%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.9 0.015" numOctaves="2" result="noise"/>
+                    <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.14 0" in="noise" result="coloredNoise"/>
+                    <feComposite operator="atop" in="coloredNoise" in2="SourceGraphic"/>
+                </filter>
+
+                <!-- White Gold Rim Gradient -->
+                <linearGradient id="whiteGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="45%" stop-color="#cfd5dc"/>
+                    <stop offset="100%" stop-color="#7c828a"/>
+                </linearGradient>
+
+                <!-- Sapphire Crystal Glare -->
+                <linearGradient id="crystalGlare" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+                    <stop offset="28%" stop-color="rgba(255,255,255,0.05)"/>
+                    <stop offset="48%" stop-color="rgba(255,255,255,0)"/>
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+                </linearGradient>
+
+                <!-- Cyclops Lens Distortion Shadow & Highlight -->
+                <linearGradient id="cyclopsHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.45)"/>
+                    <stop offset="22%" stop-color="rgba(255,255,255,0.08)"/>
+                    <stop offset="80%" stop-color="rgba(255,255,255,0.02)"/>
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.28)"/>
+                </linearGradient>
+
+                <!-- Hand Drop Shadow -->
+                <filter id="handShadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#000" flood-opacity="0.65"/>
+                </filter>
+
+                <!-- Cross-Browser Chromalight Lume Glow Filter -->
+                <filter id="chromalightGlow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur1"/>
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur2"/>
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur3"/>
+                    <feColorMatrix in="blur1" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.92  0 0 0 0 1  0 0 0 0.95 0" result="cBlur1"/>
+                    <feColorMatrix in="blur2" type="matrix" values="0 0 0 0 0.0   0 0 0 0 0.85  0 0 0 0 1  0 0 0 0.72 0" result="cBlur2"/>
+                    <feColorMatrix in="blur3" type="matrix" values="0 0 0 0 0.0   0 0 0 0 0.75  0 0 0 0 1  0 0 0 0.42 0" result="cBlur3"/>
+                    <feMerge>
+                        <feMergeNode in="cBlur3"/>
+                        <feMergeNode in="cBlur2"/>
+                        <feMergeNode in="cBlur1"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+
+                <!-- Clip paths for Date, Cyclops, and Dial -->
+                <clipPath id="dateClip">
+                    <rect x="331" y="317" width="38" height="26" rx="2.5"/>
+                </clipPath>
+                <clipPath id="cyclopsClip">
+                    <rect x="325" y="311" width="51" height="38" rx="11"/>
+                </clipPath>
+                <clipPath id="dialClip">
+                    <circle cx="250" cy="330" r="147"/>
+                </clipPath>
+
+                <!-- Curved Path for SWISS MADE flanking 6 o'clock -->
+                <path id="swissMadePath" d="M 180 449 A 138 138 0 0 0 320 449" fill="none"/>
+                <!-- Curved Path aligned with r=143 outer rail for Omega SWISS MADE -->
+                <path id="omegaSwissMadePath" d="M 180 454.7 A 143 143 0 0 0 320 454.7" fill="none"/>
+            </defs>
+
+            <!-- Outer Steel Bezel Rim Base (Crisp, narrow serrated rim hugging the insert) -->
+            <circle class="metallic-layer" cx="250" cy="330" r="191.5" fill="url(#steelPolished)" stroke="#2e3135" stroke-width="0.9"/>
+
+            <!-- ======================= -->
+            <!-- 3. INTERACTIVE 120-CLICK ROTATABLE CERACHROM BEZEL -->
+            <!-- ======================= -->
+            <g id="bezel-rotator">
+                <!-- ROLEX BEZEL -->
+                <g id="rolex-bezel">
+                    <!-- Fluted Steel Outer Coin Edge (Generated by JS) -->
+                    <g class="metallic-layer" id="bezel-teeth"></g>
+
+                    <!-- Inner Bezel Steel Rim (Thin chamfered lip) -->
+                    <circle class="metallic-layer" cx="250" cy="330" r="188.8" fill="url(#steelPolished)"/>
+
+                    <!-- Ceramic Bezel Insert Base (Slightly thicker, authentic 126610 profile) -->
+                    <circle class="bezel-insert" cx="250" cy="330" r="187"/>
+
+                    <!-- Subtle Glossy Sheen over Ceramic -->
+                    <circle cx="250" cy="330" r="187" fill="url(#bezelSheen)" pointer-events="none"/>
+
+                    <!-- Bezel Engraved Markings (Generated by JS) -->
+                    <g id="bezel-markings"></g>
+
+                    <!-- 12 O'Clock Inverted Triangle with Luminous Pearl -->
+                    <g transform="translate(250, 330)">
+                        <polygon points="0,-157 -18.5,-181.5 18.5,-181.5" fill="var(--bezel-numeral)"/>
+                        <circle cx="0" cy="-173.3" r="6" fill="#d0d5da" stroke="#7a8086" stroke-width="0.9"/>
+                        <circle class="lume-element" cx="0" cy="-173.3" r="4.5"/>
+                    </g>
+
+                    <!-- Inner Steel Bezel Retaining Ring -->
+                    <circle class="metallic-layer" cx="250" cy="330" r="151.5" fill="none" stroke="url(#steelPolished)" stroke-width="3.8"/>
+                </g>
+
+                <!-- OMEGA SEAMASTER BEZEL (Scalloped) -->
+                <g id="omega-bezel">
+                    <!-- Scalloped Steel Outer Edge (Generated by JS) -->
+                    <g class="metallic-layer" id="omega-bezel-scallops"></g>
+                    <circle class="metallic-layer" cx="250" cy="330" r="188.5" fill="url(#steelPolished)"/>
+                    <circle class="bezel-insert" cx="250" cy="330" r="186"/>
+                    <circle cx="250" cy="330" r="186" fill="url(#bezelSheen)" pointer-events="none"/>
+                    <g id="omega-bezel-markings"></g>
+                    <!-- 12 O'Clock Inverted Triangle with Luminous Pip -->
+                    <g transform="translate(250, 330)">
+                        <polygon points="0,-157 -16.8,-179.5 16.8,-179.5" fill="none" stroke="var(--bezel-numeral)" stroke-width="2.2"/>
+                        <circle class="lume-element" cx="0" cy="-171.5" r="4.2"/>
+                    </g>
+                    <circle class="metallic-layer" cx="250" cy="330" r="151.5" fill="none" stroke="url(#steelPolished)" stroke-width="4.2"/>
+                </g>
+            </g>
+
+            <!-- ======================= -->
+            <!-- 4. INNER REHAUT & GLOSSY DIAL -->
+            <!-- ======================= -->
+            <g id="dial-group">
+                <!-- ROLEX DIAL -->
+                <g id="rolex-dial">
+                    <!-- Engraved Rehaut Ring -->
+                    <circle class="metallic-layer" cx="250" cy="330" r="149.5" fill="#2b2e33" stroke="#52565c" stroke-width="1"/>
+                    <!-- Main Dial Face -->
+                    <circle class="dial-surface" cx="250" cy="330" r="147"/>
+
+                    <!-- Outer Minute Track (60 Ticks generated via JS) -->
+                    <g id="minute-track"></g>
+
+                    <!-- Dial Typography (Authentic Luxury Diver Layout) -->
+                    <g fill="#f0f2f5" text-anchor="middle" style="pointer-events: none;">
+                        <!-- 5-Pointed Rolex Coronet Emblem (Provided image filtered to white) -->
+                        <image
+                            href="699d51761b510f9d04b6592c_The History of Rolex Logo.png"
+                            x="224"
+                            y="233"
+                            width="52"
+                            height="30"
+                            preserveAspectRatio="xMidYMid meet"
+                            style="filter: brightness(0) invert(1) opacity(0.92);"
+                        />
+
+                        <!-- Upper Text -->
+                        <text x="250" y="276" font-family="'Playfair Display', serif" font-size="14" font-weight="700" letter-spacing="3" fill="#f3f5f8">ROLEX</text>
+                        <text x="250" y="287" font-size="5.8" font-weight="500" letter-spacing="1.5" fill="#d8dde3">OYSTER PERPETUAL DATE</text>
+
+                        <!-- Lower Text -->
+                        <text x="250" y="388" font-size="9" font-weight="600" letter-spacing="1.4" fill="#f3f5f8">SUBMARINER</text>
+                        <text x="250" y="399" font-size="6.8" font-weight="500" letter-spacing="1" fill="#d8dde3">1000<tspan font-style="italic">ft</tspan> = 300<tspan font-style="italic">m</tspan></text>
+                        <text x="250" y="410" font-size="5.4" font-weight="400" letter-spacing="1" fill="#cbd1d8">SUPERLATIVE CHRONOMETER</text>
+                        <text x="250" y="418" font-size="5.4" font-weight="400" letter-spacing="1" fill="#cbd1d8">OFFICIALLY CERTIFIED</text>
+
+                        <!-- SWISS MADE flanking 6 o'clock marker -->
+                        <text font-size="5" font-weight="600" letter-spacing="1.2" fill="#d1d5db">
+                            <textPath href="#swissMadePath" startOffset="50%" text-anchor="middle">SWISS<tspan dx="10">MADE</tspan></textPath>
+                        </text>
+                    </g>
+
+                    <!-- Applied White Gold Rimmed Indices (Generated by JS) -->
+                    <g id="dial-indices"></g>
+
+                    <!-- ======================= -->
+                    <!-- 5. DATE WINDOW & 2.5x CYCLOPS MAGNIFIER -->
+                    <!-- ======================= -->
+                    <g id="date-assembly">
+                        <!-- Unmagnified recessed white date disc -->
+                        <rect x="331" y="317" width="38" height="26" rx="2" fill="#f4f6f7" stroke="#222529" stroke-width="1"/>
+                        <!-- Inner bezel shadow on date aperture -->
+                        <rect x="331" y="317" width="38" height="26" rx="2" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2.5"/>
+                        <text id="date-text-base" x="350" y="336" text-anchor="middle" font-family="'Inter', sans-serif" font-size="16" font-weight="700" fill="#0d0f12">21</text>
+
+                        <!-- Magnified Cyclops Overlay (2.5x visual feel) -->
+                        <g clip-path="url(#cyclopsClip)">
+                            <rect x="325" y="311" width="51" height="38" rx="11" fill="#eef1f4" opacity="0.95"/>
+                            <text id="date-text-cyclops" x="350.5" y="340" text-anchor="middle" font-family="'Inter', sans-serif" font-size="29" font-weight="700" letter-spacing="-0.8" fill="#08090b">21</text>
+                            <!-- Curved Glass Highlight & Shadow -->
+                            <rect x="325" y="311" width="51" height="38" rx="11" fill="url(#cyclopsHighlight)"/>
+                            <rect x="325" y="311" width="51" height="38" rx="11" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+                        </g>
+                        <!-- Cyclops subtle drop shadow on sapphire -->
+                        <rect x="325" y="311" width="51" height="38" rx="11" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="1.2"/>
+                    </g>
+                </g>
+
+                <!-- OMEGA SEAMASTER DIVER 300M DIAL -->
+                <g id="omega-dial">
+                    <circle class="metallic-layer" cx="250" cy="330" r="149.5" fill="#1b1e23" stroke="#5a6068" stroke-width="1"/>
+                    <circle class="dial-surface" cx="250" cy="330" r="147"/>
+
+                    <!-- Laser-Engraved Wave Pattern (Generated by JS) -->
+                    <g id="omega-waves" clip-path="url(#dialClip)" opacity="0.9"></g>
+
+                    <!-- Outer Minute Track -->
+                    <g id="omega-minute-track"></g>
+
+                    <!-- Dial Typography -->
+                    <g fill="#f0f2f5" text-anchor="middle" style="pointer-events: none;">
+                        <!-- Omega Symbol -->
+                        <text x="250" y="256" font-family="'Playfair Display', serif" font-size="21" font-weight="600" fill="#e8ecef">Ω</text>
+                        <text x="250" y="269" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" letter-spacing="3.2" fill="#f3f5f8">OMEGA</text>
+                        <text x="250" y="281" font-family="'Playfair Display', serif" font-style="italic" font-size="11.5" font-weight="600" letter-spacing="0.4" fill="#d9322c">Seamaster</text>
+                        <text x="250" y="290" font-family="'Inter', sans-serif" font-size="4.6" font-weight="500" letter-spacing="1.4" fill="#cfd5dc">PROFESSIONAL</text>
+
+                        <!-- Lower Text -->
+                        <text x="250" y="384" font-size="5.6" font-weight="500" letter-spacing="1.1" fill="#e2e6ea">CO-AXIAL</text>
+                        <text x="250" y="392" font-size="5.6" font-weight="500" letter-spacing="1.1" fill="#e2e6ea">MASTER CHRONOMETER</text>
+                        <text x="250" y="401" font-size="6.4" font-weight="600" letter-spacing="1" fill="#d8dde3">300m / 1000ft</text>
+                        <text font-size="4.6" font-weight="600" letter-spacing="1.1" fill="#cfd5dc" dominant-baseline="central">
+                            <textPath href="#omegaSwissMadePath" startOffset="50%" text-anchor="middle">SWISS<tspan dx="12">MADE</tspan></textPath>
+                        </text>
+                    </g>
+
+                    <!-- Applied Indices (Generated by JS) -->
+                    <g id="omega-indices"></g>
+
+                    <!-- 6 O'Clock Date Window -->
+                    <g id="omega-date-window">
+                        <rect x="238" y="421" width="24" height="27" rx="1.5" fill="#101214" stroke="url(#whiteGold)" stroke-width="1.2"/>
+                        <text id="omega-date-text" x="250" y="439.5" text-anchor="middle" font-family="'Inter', sans-serif" font-size="14" font-weight="700" fill="#f3f5f8">21</text>
+                    </g>
+                </g>
+            </g>
+
+            <!-- ======================= -->
+            <!-- 6. HANDS (Sweeping 28,800 vph) -->
+            <!-- ======================= -->
+            <g id="hands-layer" filter="url(#handShadow)">
+                <!-- ROLEX MERCEDES HANDS -->
+                <g id="rolex-hands">
+                    <!-- HOUR HAND (Mercedes Style) -->
+                    <g id="hour-hand" transform="translate(250, 330)">
+                        <!-- Tail -->
+                        <rect x="-3" y="0" width="6" height="14" rx="1.5" fill="url(#whiteGold)"/>
+                        <!-- Shaft to circle -->
+                        <polygon points="-4,0 4,0 3,-44 -3,-44" fill="url(#whiteGold)"/>
+                        <polygon points="-2,-6 2,-6 1.5,-40 -1.5,-40" class="lume-element"/>
+                        <!-- Mercedes Circle Outer Ring -->
+                        <circle cx="0" cy="-58" r="14.5" fill="url(#whiteGold)"/>
+                        <!-- Luminous Inside of Mercedes Circle -->
+                        <circle cx="0" cy="-58" r="11" class="lume-element"/>
+                        <!-- Mercedes 3-Spoke Divider -->
+                        <g stroke="#b8c0c8" stroke-width="2.1" stroke-linecap="round">
+                            <line x1="0" y1="-58" x2="0" y2="-69"/>
+                            <line x1="0" y1="-58" x2="-9.5" y2="-52"/>
+                            <line x1="0" y1="-58" x2="9.5" y2="-52"/>
+                        </g>
+                        <!-- Tip -->
+                        <polygon points="-4.5,-70 4.5,-70 0,-89" fill="url(#whiteGold)"/>
+                        <polygon points="-2,-72 2,-72 0,-82" class="lume-element"/>
+                    </g>
+
+                    <!-- MINUTE HAND (Sword Style) -->
+                    <g id="minute-hand" transform="translate(250, 330)">
+                        <!-- Tail -->
+                        <rect x="-2.8" y="0" width="5.6" height="16" rx="1.5" fill="url(#whiteGold)"/>
+                        <!-- Main Sword Body -->
+                        <polygon points="-4.6,0 4.6,0 3.6,-116 0,-136 -3.6,-116" fill="url(#whiteGold)"/>
+                        <!-- Luminous Center Strip -->
+                        <polygon points="-2.2,-12 2.2,-12 1.6,-112 0,-124 -1.6,-112" class="lume-element"/>
+                    </g>
+
+                    <!-- SECOND HAND (Lollipop Sweeping) -->
+                    <g id="second-hand" transform="translate(250, 330)">
+                        <!-- Counterweight Tail -->
+                        <polygon points="-2.2,0 2.2,0 3,36 -3,36" fill="url(#whiteGold)"/>
+                        <!-- Needle Shaft -->
+                        <polygon points="-1.2,0 1.2,0 0.7,-138 -0.7,-138" fill="url(#whiteGold)"/>
+                        <!-- Lollipop Ring -->
+                        <circle cx="0" cy="-94" r="6.8" fill="url(#whiteGold)"/>
+                        <!-- Luminous Lollipop Center -->
+                        <circle cx="0" cy="-94" r="4.6" class="lume-element"/>
+                    </g>
+                </g>
+
+                <!-- OMEGA SKELETONIZED SWORD HANDS -->
+                <g id="omega-hands">
+                    <!-- HOUR HAND (Diver 300M flared trapezoidal skeleton frame + circular lume dot in faceted head) -->
+                    <g id="omega-hour-hand" transform="translate(250, 330)">
+                        <!-- Circular pinion hub -->
+                        <circle cx="0" cy="0" r="8.4" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.6"/>
+                        <!-- Narrow straight neck -->
+                        <rect x="-2.4" y="-23" width="4.8" height="17" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.6"/>
+                        <!-- Flared trapezoidal skeleton frame + chamfered pointed head -->
+                        <path d="M -5.8,-21 L 5.8,-21 L 10.6,-66 L 0,-85 L -10.6,-66 Z M -2.4,-25.5 L 2.4,-25.5 L 5.4,-59 L -5.4,-59 Z" fill="url(#whiteGold)" fill-rule="evenodd" stroke="#1e2227" stroke-width="0.6" stroke-linejoin="round"/>
+                        <!-- Circular Super-LumiNova dot inside the flared head -->
+                        <circle cx="0" cy="-68.5" r="5.6" class="lume-element" stroke="#1e2227" stroke-width="0.4"/>
+                    </g>
+                    <!-- MINUTE HAND (Diver 300M flared trapezoidal skeleton frame + wide triangular arrow tip) -->
+                    <g id="omega-minute-hand" transform="translate(250, 330)">
+                        <!-- Circular pinion hub -->
+                        <circle cx="0" cy="0" r="8.2" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.6"/>
+                        <!-- Narrow straight neck -->
+                        <rect x="-2.4" y="-23" width="4.8" height="17" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.6"/>
+                        <!-- Outward-flaring trapezoidal skeleton frame + wider, shorter triangular arrow tip -->
+                        <path d="M -6,-21 L 6,-21 L 15,-106 L 0,-131 L -15,-106 Z M -2.5,-25.5 L 2.5,-25.5 L 9.2,-100.5 L -9.2,-100.5 Z" fill="url(#whiteGold)" fill-rule="evenodd" stroke="#1e2227" stroke-width="0.6" stroke-linejoin="round"/>
+                        <!-- Wider triangular Super-LumiNova insert inside the arrow head -->
+                        <polygon points="0,-124.5 9.8,-106.5 -9.8,-106.5" class="lume-element"/>
+                    </g>
+                    <!-- SECOND HAND (Flat squared counterweight, lollipop lume dot, red tip) -->
+                    <g id="omega-second-hand" transform="translate(250, 330)">
+                        <!-- Flat squared counterweight tail -->
+                        <polygon points="-2.6,38 2.6,38 2.6,18 1.2,16 1.2,0 -1.2,0 -1.2,16 -2.6,18" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.4"/>
+                        <!-- Thin needle shaft -->
+                        <polygon points="-1.1,0 1.1,0 0.75,-106 -0.75,-106" fill="url(#whiteGold)"/>
+                        <!-- Red painted tip -->
+                        <polygon points="-0.8,-106 0.8,-106 0.3,-140 -0.3,-140" fill="#d9322c"/>
+                        <!-- Lollipop ring & luminous dot -->
+                        <circle cx="0" cy="-101" r="5.6" fill="url(#whiteGold)" stroke="#1e2227" stroke-width="0.4"/>
+                        <circle cx="0" cy="-101" r="3.6" class="lume-element"/>
+                    </g>
+                </g>
+
+                <!-- Center Pinion Cap -->
+                <circle cx="250" cy="330" r="6.8" fill="url(#whiteGold)" stroke="#484c52" stroke-width="0.6"/>
+                <circle cx="250" cy="330" r="3" fill="#2c2f33"/>
+            </g>
+
+            <!-- SAPPHIRE CRYSTAL GLARE -->
+            <circle class="sapphire-glare" cx="250" cy="330" r="147" fill="url(#crystalGlare)"/>
+        </svg>
+    </main>
+
+    <!-- Scalable Watch Gallery Dock -->
+    <aside class="watch-gallery" aria-label="Watch Face Collection">
+        <button class="watch-card active" data-set-model="submariner" title="Rolex Submariner Date">
+            <svg class="thumb-svg" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="18" cy="18" r="17" fill="#111214" stroke="#d1d5db" stroke-width="1.5"/>
+                <circle cx="18" cy="18" r="12.5" fill="#0b0c0e" stroke="#e5e7eb" stroke-width="0.6"/>
+                <polygon points="18,6.5 16.4,9.5 19.6,9.5" fill="#f8fafc"/>
+                <circle cx="18" cy="12" r="1" fill="#f8fafc"/>
+                <line x1="18" y1="18" x2="18" y2="10.5" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="18" y1="18" x2="24" y2="15" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round"/>
+                <rect x="24.5" y="16.2" width="4" height="3.6" rx="0.6" fill="#f8fafc"/>
+            </svg>
+            <div class="flex flex-col items-center">
+                <span class="watch-card-brand">Rolex</span>
+                <span class="watch-card-name">Submariner</span>
+            </div>
+        </button>
+
+        <button class="watch-card" data-set-model="seamaster" title="Omega Seamaster Diver 300M">
+            <svg class="thumb-svg" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="18" cy="18" r="17" fill="#084231" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3.2 1.2"/>
+                <circle cx="18" cy="18" r="12.5" fill="#0a3b2c" stroke="#e5e7eb" stroke-width="0.6"/>
+                <path d="M 7 15 Q 11 12, 15 15 T 23 15 T 29 15" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
+                <path d="M 7 21 Q 11 18, 15 21 T 23 21 T 29 21" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
+                <line x1="18" y1="18" x2="12.5" y2="12" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="18" y1="18" x2="24.5" y2="13.5" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="18" y1="18" x2="18" y2="8.5" stroke="#d9322c" stroke-width="0.8" stroke-linecap="round"/>
+                <circle cx="18" cy="10" r="1.1" fill="#d9322c"/>
+            </svg>
+            <div class="flex flex-col items-center">
+                <span class="watch-card-brand">Omega</span>
+                <span class="watch-card-name">Seamaster</span>
+            </div>
+        </button>
+    </aside>
+
+    <!-- Compact Luxury Control Bar -->
+    <nav class="control-bar" aria-label="Watch Controls">
+        <!-- Colorways -->
+        <button class="ctrl-btn active" data-set-colorway="classic" title="Classic Black Submariner">
+            <span class="swatch" style="background: #111214;"></span> Black
+        </button>
+        <button class="ctrl-btn" data-set-colorway="starbucks" title="Starbucks / Kermit Green Bezel">
+            <span class="swatch" style="background: #005638;"></span> Green
+        </button>
+        <button class="ctrl-btn" data-set-colorway="smurf" title="Smurf Blue Dial & Bezel">
+            <span class="swatch" style="background: #0a3c7a;"></span> Blue
+        </button>
+
+        <div class="w-px h-5 bg-white/10 mx-0.5"></div>
+
+        <!-- Lume Toggle -->
+        <button class="ctrl-btn lume-btn" id="btn-lume" title="Toggle Chromalight Night View">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            Lume
+        </button>
+
+        <!-- Reset Bezel -->
+        <button class="ctrl-btn" id="btn-reset-bezel" title="Align Bezel Pip to 12 o'clock">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            Reset Bezel
+        </button>
+
+        <!-- Audio Toggle -->
+        <button class="ctrl-btn" id="btn-sound" title="Toggle 28,800 vph Mechanical Sound">
+            <svg id="icon-sound-off" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            <svg id="icon-sound-on" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            Sound
+        </button>
+    </nav>
+
+    <script>
+        (function () {
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const CX = 250;
+            const CY = 330;
+
+            function createSvgEl(tag, attrs = {}) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    el.setAttribute(k, v);
+                }
+                return el;
+            }
+
+            // 1A. Outer Fluted Coin-Edge Bezel Teeth (120 crisp, narrow notches)
+            const teethGroup = document.getElementById('bezel-teeth');
+            for (let i = 0; i < 120; i++) {
+                const angle = (i * 3) * Math.PI / 180;
+                const rInner = 188.2;
+                const rOuter = 193.8;
+                const x1 = CX + rInner * Math.sin(angle);
+                const y1 = CY - rInner * Math.cos(angle);
+                const x2 = CX + rOuter * Math.sin(angle);
+                const y2 = CY - rOuter * Math.cos(angle);
+                teethGroup.appendChild(createSvgEl('line', {
+                    x1, y1, x2, y2,
+                    stroke: i % 2 === 0 ? '#eef1f4' : '#3a3e44',
+                    'stroke-width': 2.1,
+                    'stroke-linecap': 'butt'
+                }));
+            }
+
+            // 1B. Ceramic Bezel Hash Marks & Numerals (10, 20, 30, 40, 50)
+            const bezelMarkings = document.getElementById('bezel-markings');
+            for (let m = 1; m < 60; m++) {
+                const deg = m * 6;
+                // Skip 12 o'clock triangle area
+                if (m === 0) continue;
+
+                // Minute hash marks 1..14
+                if (m < 15) {
+                    const isMajor = m === 5 || m === 10;
+                    if (!isMajor) {
+                        const rad = deg * Math.PI / 180;
+                        const r1 = 158.5;
+                        const r2 = 179.5;
+                        bezelMarkings.appendChild(createSvgEl('line', {
+                            x1: CX + r1 * Math.sin(rad),
+                            y1: CY - r1 * Math.cos(rad),
+                            x2: CX + r2 * Math.sin(rad),
+                            y2: CY - r2 * Math.cos(rad),
+                            class: 'bezel-numeral',
+                            stroke: 'var(--bezel-numeral)',
+                            'stroke-width': 2.6,
+                            'stroke-linecap': 'butt'
+                        }));
+                    }
+                }
+
+                // Baton markers at 5, 15, 25, 35, 45, 55
+                if (m % 10 === 5) {
+                    const rad = deg * Math.PI / 180;
+                    const r1 = 158.5;
+                    const r2 = 180.5;
+                    bezelMarkings.appendChild(createSvgEl('line', {
+                        x1: CX + r1 * Math.sin(rad),
+                        y1: CY - r1 * Math.cos(rad),
+                        x2: CX + r2 * Math.sin(rad),
+                        y2: CY - r2 * Math.cos(rad),
+                        class: 'bezel-numeral',
+                        stroke: 'var(--bezel-numeral)',
+                        'stroke-width': 5.2,
+                        'stroke-linecap': 'butt'
+                    }));
+                }
+
+                // Engraved Platinum Numerals at 10, 20, 30, 40, 50
+                // Oriented radially with baseline facing the dial center (10=60°, 20=120°, 30=180°, 40=240°, 50=300°)
+                if (m % 10 === 0 && m > 0) {
+                    const rad = deg * Math.PI / 180;
+                    const rText = 169.5;
+                    const tx = CX + rText * Math.sin(rad);
+                    const ty = CY - rText * Math.cos(rad);
+
+                    const textEl = createSvgEl('text', {
+                        x: 0,
+                        y: 0,
+                        class: 'bezel-numeral',
+                        'text-anchor': 'middle',
+                        'dominant-baseline': 'central',
+                        'font-family': "'Chakra Petch', 'Inter', sans-serif",
+                        'font-size': '25',
+                        'font-weight': '700',
+                        'letter-spacing': '0.5',
+                        fill: '#e8ecf0',
+                        stroke: 'rgba(10, 12, 14, 0.55)',
+                        'stroke-width': '0.5',
+                        'paint-order': 'stroke fill',
+                        transform: `translate(${tx}, ${ty}) rotate(${deg}) scale(1.12, 0.92)`
+                    });
+                    textEl.textContent = m;
+                    bezelMarkings.appendChild(textEl);
+                }
+            }
+
+            // 1C. Dial Minute Track (60 Crisp Ticks)
+            const minuteTrack = document.getElementById('minute-track');
+            for (let i = 0; i < 60; i++) {
+                const rad = (i * 6) * Math.PI / 180;
+                const isHour = i % 5 === 0;
+                const rOuter = 143;
+                const rInner = isHour ? 132.5 : 137;
+                minuteTrack.appendChild(createSvgEl('line', {
+                    x1: CX + rInner * Math.sin(rad),
+                    y1: CY - rInner * Math.cos(rad),
+                    x2: CX + rOuter * Math.sin(rad),
+                    y2: CY - rOuter * Math.cos(rad),
+                    stroke: '#e6eaee',
+                    'stroke-width': isHour ? 1.8 : 0.9,
+                    opacity: isHour ? 0.95 : 0.8
+                }));
+            }
+
+            // 1D. Applied White-Gold Indices with Chromalight Centers
+            const indicesGroup = document.getElementById('dial-indices');
+            for (let h = 1; h <= 12; h++) {
+                // Date window occupies 3 o'clock
+                if (h === 3) continue;
+
+                const deg = h * 30;
+                const rad = deg * Math.PI / 180;
+
+                if (h === 12) {
+                    // Inverted Triangle at 12 (Clear gap above coronet)
+                    const g = createSvgEl('g', { transform: `translate(${CX}, ${CY})` });
+                    g.appendChild(createSvgEl('polygon', {
+                        points: '0,-100 -14,-128 14,-128',
+                        fill: 'url(#whiteGold)'
+                    }));
+                    g.appendChild(createSvgEl('polygon', {
+                        points: '0,-105.5 -10,-125 10,-125',
+                        class: 'lume-element'
+                    }));
+                    indicesGroup.appendChild(g);
+                } else if (h === 6 || h === 9) {
+                    // Batons at 6 and 9
+                    const g = createSvgEl('g', { transform: `translate(${CX}, ${CY}) rotate(${deg})` });
+                    g.appendChild(createSvgEl('rect', {
+                        x: -6.2, y: -127, width: 12.4, height: 28, rx: 1.5,
+                        fill: 'url(#whiteGold)'
+                    }));
+                    g.appendChild(createSvgEl('rect', {
+                        x: -3.8, y: -124.5, width: 7.6, height: 23, rx: 0.8,
+                        class: 'lume-element'
+                    }));
+                    indicesGroup.appendChild(g);
+                } else {
+                    // Circular Markers elsewhere
+                    const rPos = 113.5;
+                    const ix = CX + rPos * Math.sin(rad);
+                    const iy = CY - rPos * Math.cos(rad);
+                    indicesGroup.appendChild(createSvgEl('circle', {
+                        cx: ix, cy: iy, r: 9.8,
+                        fill: 'url(#whiteGold)'
+                    }));
+                    indicesGroup.appendChild(createSvgEl('circle', {
+                        cx: ix, cy: iy, r: 7.2,
+                        class: 'lume-element'
+                    }));
+                }
+            }
+
+            // 1E. Omega Seamaster Scalloped Bezel Edge (True 12-sided scalloped steel ring)
+            const omegaScallops = document.getElementById('omega-bezel-scallops');
+            let scallopPath = '';
+            const numScallops = 12;
+            for (let i = 0; i < numScallops; i++) {
+                const a1 = (i * (360 / numScallops)) * Math.PI / 180;
+                const aMid = ((i + 0.5) * (360 / numScallops)) * Math.PI / 180;
+                const a2 = ((i + 1) * (360 / numScallops)) * Math.PI / 180;
+                const rPeak = 194.5;
+                const rValley = 187.5;
+                const x1 = CX + rPeak * Math.sin(a1);
+                const y1 = CY - rPeak * Math.cos(a1);
+                const cx1 = CX + rValley * Math.sin(aMid);
+                const cy1 = CY - rValley * Math.cos(aMid);
+                const x2 = CX + rPeak * Math.sin(a2);
+                const y2 = CY - rPeak * Math.cos(a2);
+                if (i === 0) scallopPath += `M ${x1.toFixed(2)} ${y1.toFixed(2)} `;
+                scallopPath += `Q ${cx1.toFixed(2)} ${cy1.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)} `;
+            }
+            scallopPath += 'Z';
+            omegaScallops.appendChild(createSvgEl('path', {
+                d: scallopPath,
+                fill: 'url(#steelPolished)',
+                stroke: '#2e3136',
+                'stroke-width': 1.2,
+                'stroke-linejoin': 'round'
+            }));
+
+            // 1F. Omega Seamaster Bezel Markings (Crisp numerals + 5-min lines)
+            // 1F. Omega Seamaster Bezel Markings (Dots at minute marks + 5-min lines + numerals)
+            const omegaBezelMarkings = document.getElementById('omega-bezel-markings');
+            for (let m = 1; m < 60; m++) {
+                const deg = m * 6;
+                const rad = deg * Math.PI / 180;
+                if (m % 5 !== 0) {
+                    const rDot = 160;
+                    omegaBezelMarkings.appendChild(createSvgEl('circle', {
+                        cx: CX + rDot * Math.sin(rad),
+                        cy: CY - rDot * Math.cos(rad),
+                        r: 2.05,
+                        class: 'bezel-numeral',
+                        fill: 'var(--bezel-numeral)'
+                    }));
+                } else if (m % 10 === 5) {
+                    omegaBezelMarkings.appendChild(createSvgEl('line', {
+                        x1: CX + 159.5 * Math.sin(rad),
+                        y1: CY - 159.5 * Math.cos(rad),
+                        x2: CX + 179 * Math.sin(rad),
+                        y2: CY - 179 * Math.cos(rad),
+                        class: 'bezel-numeral',
+                        stroke: 'var(--bezel-numeral)',
+                        'stroke-width': 3.2
+                    }));
+                } else if (m % 10 === 0) {
+                    // Small radial stick index mark at every 10-minute mark (10, 20, 30, 40, 50)
+                    omegaBezelMarkings.appendChild(createSvgEl('line', {
+                        x1: CX + 155.5 * Math.sin(rad),
+                        y1: CY - 155.5 * Math.cos(rad),
+                        x2: CX + 161.2 * Math.sin(rad),
+                        y2: CY - 161.2 * Math.cos(rad),
+                        class: 'bezel-numeral',
+                        stroke: 'var(--bezel-numeral)',
+                        'stroke-width': 2.4,
+                        'stroke-linecap': 'butt'
+                    }));
+
+                    const rText = 172.5;
+                    const tx = CX + rText * Math.sin(rad);
+                    const ty = CY - rText * Math.cos(rad);
+                    const textEl = createSvgEl('text', {
+                        x: 0,
+                        y: 0,
+                        class: 'bezel-numeral',
+                        'text-anchor': 'middle',
+                        'dominant-baseline': 'central',
+                        'font-family': "'Michroma', 'Chakra Petch', sans-serif",
+                        'font-size': '20',
+                        'font-weight': '600',
+                        'letter-spacing': '0.6',
+                        fill: '#e8ecf0',
+                        stroke: 'var(--bezel-numeral)',
+                        'stroke-width': '0.45',
+                        'paint-order': 'stroke fill',
+                        transform: `translate(${tx}, ${ty}) rotate(${deg}) scale(1.18, 1.05)`
+                    });
+                    textEl.textContent = m;
+                    omegaBezelMarkings.appendChild(textEl);
+                }
+            }
+
+            // 1G. Omega Seamaster Laser-Engraved Wave Dial (Authentic flat-etched ceramic bands)
+            const omegaWaves = document.getElementById('omega-waves');
+            for (let y = 180; y <= 488; y += 18) {
+                let d = `M 40 ${y}`;
+                for (let x = 40; x < 460; x += 64) {
+                    d += ` C ${x + 16} ${y - 6.5}, ${x + 16} ${y - 6.5}, ${x + 32} ${y} C ${x + 48} ${y + 6.5}, ${x + 48} ${y + 6.5}, ${x + 64} ${y}`;
+                }
+                // Subtle matte recessed groove matching ref. 210.30.42.20.03.001
+                omegaWaves.appendChild(createSvgEl('path', {
+                    d,
+                    fill: 'none',
+                    stroke: 'rgba(0, 0, 0, 0.34)',
+                    'stroke-width': 4.4
+                }));
+                // Crisp laser-etched inner band
+                omegaWaves.appendChild(createSvgEl('path', {
+                    d,
+                    fill: 'none',
+                    stroke: 'rgba(185, 205, 225, 0.22)',
+                    'stroke-width': 2.6
+                }));
+            }
+
+            // 1H. Omega Minute Track & Indices
+            const omegaMinuteTrack = document.getElementById('omega-minute-track');
+            // Segmented outer connecting arcs between ticks 1..4 of each 5-second group (shortened to 3 ticks flanking 6 o'clock for SWISS MADE)
+            const railR = 143;
+            for (let h = 0; h < 12; h++) {
+                let startOffset = 6;
+                let endOffset = 24;
+                if (h === 5) {
+                    // 25..30 section (left side of 6 o'clock): connect 3 seconds (26..28)
+                    endOffset = 18;
+                } else if (h === 6) {
+                    // 30..35 section (right side of 6 o'clock): connect 3 seconds (32..34)
+                    startOffset = 12;
+                }
+                const startRad = ((h * 30) + startOffset) * Math.PI / 180;
+                const endRad = ((h * 30) + endOffset) * Math.PI / 180;
+                const x1 = CX + railR * Math.sin(startRad);
+                const y1 = CY - railR * Math.cos(startRad);
+                const x2 = CX + railR * Math.sin(endRad);
+                const y2 = CY - railR * Math.cos(endRad);
+                omegaMinuteTrack.appendChild(createSvgEl('path', {
+                    d: `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${railR} ${railR} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+                    fill: 'none',
+                    stroke: '#e6eaee',
+                    'stroke-width': 0.9,
+                    opacity: 0.78
+                }));
+            }
+            for (let i = 0; i < 60; i++) {
+                const rad = (i * 6) * Math.PI / 180;
+                const isHour = i % 5 === 0;
+                const isSwissGap = i === 29 || i === 31;
+                const rInner = isHour ? 133 : (isSwissGap ? 140 : 138);
+                omegaMinuteTrack.appendChild(createSvgEl('line', {
+                    x1: CX + rInner * Math.sin(rad),
+                    y1: CY - rInner * Math.cos(rad),
+                    x2: CX + 143 * Math.sin(rad),
+                    y2: CY - 143 * Math.cos(rad),
+                    stroke: '#e6eaee',
+                    'stroke-width': isHour ? 1.8 : 0.85,
+                    opacity: isHour ? 0.95 : 0.78
+                }));
+            }
+
+            const omegaIndices = document.getElementById('omega-indices');
+            for (let h = 1; h <= 12; h++) {
+                const deg = h * 30;
+                const rad = deg * Math.PI / 180;
+                if (h === 12) {
+                    // Double Trapezoid Baton at 12 (larger)
+                    const g = createSvgEl('g', { transform: `translate(${CX}, ${CY})` });
+                    [-8.4, 8.4].forEach((offsetX) => {
+                        g.appendChild(createSvgEl('rect', {
+                            x: offsetX - 5.4, y: -129, width: 10.8, height: 33, rx: 1.5,
+                            fill: 'url(#whiteGold)'
+                        }));
+                        g.appendChild(createSvgEl('rect', {
+                            x: offsetX - 3.3, y: -126, width: 6.6, height: 27, rx: 0.8,
+                            class: 'lume-element'
+                        }));
+                    });
+                    omegaIndices.appendChild(g);
+                } else if (h === 6) {
+                    // Shortened baton segment below the 6 o'clock date window
+                    const g = createSvgEl('g', { transform: `translate(${CX}, ${CY})` });
+                    g.appendChild(createSvgEl('rect', {
+                        x: -5.4, y: 121.5, width: 10.8, height: 7.2, rx: 1.2,
+                        fill: 'url(#whiteGold)'
+                    }));
+                    g.appendChild(createSvgEl('rect', {
+                        x: -3.2, y: 123.1, width: 6.4, height: 4, rx: 0.6,
+                        class: 'lume-element'
+                    }));
+                    omegaIndices.appendChild(g);
+                } else if (h === 3 || h === 9) {
+                    const g = createSvgEl('g', { transform: `translate(${CX}, ${CY}) rotate(${deg})` });
+                    g.appendChild(createSvgEl('rect', {
+                        x: -7.5, y: -129, width: 15, height: 32, rx: 1.5,
+                        fill: 'url(#whiteGold)'
+                    }));
+                    g.appendChild(createSvgEl('rect', {
+                        x: -4.7, y: -126, width: 9.4, height: 26, rx: 0.8,
+                        class: 'lume-element'
+                    }));
+                    omegaIndices.appendChild(g);
+                } else {
+                    const rPos = 113.5;
+                    const ix = CX + rPos * Math.sin(rad);
+                    const iy = CY - rPos * Math.cos(rad);
+                    omegaIndices.appendChild(createSvgEl('circle', {
+                        cx: ix, cy: iy, r: 10.6,
+                        fill: 'url(#whiteGold)'
+                    }));
+                    omegaIndices.appendChild(createSvgEl('circle', {
+                        cx: ix, cy: iy, r: 7.8,
+                        class: 'lume-element'
+                    }));
+                }
+            }
+
+            /* ---------------------------------------------------
+             * 2. WEB AUDIO API (Mechanical 28,800 vph & Bezel Click)
+             * --------------------------------------------------- */
+            let audioCtx = null;
+            let soundEnabled = false;
+
+            function ensureAudio() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playBezelClick() {
+                if (!soundEnabled) return;
+                try {
+                    ensureAudio();
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1450, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.022);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.03);
+                } catch (e) {}
+            }
+
+            function playMechanicalTick() {
+                if (!soundEnabled) return;
+                try {
+                    ensureAudio();
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(2400, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.012);
+                    gain.gain.setValueAtTime(0.014, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.018);
+                } catch (e) {}
+            }
+
+            /* ---------------------------------------------------
+             * 3. REAL-TIME 28,800 vph SWEEPING ENGINE
+             * --------------------------------------------------- */
+            const hourHand = document.getElementById('hour-hand');
+            const minuteHand = document.getElementById('minute-hand');
+            const secondHand = document.getElementById('second-hand');
+            const omegaHourHand = document.getElementById('omega-hour-hand');
+            const omegaMinuteHand = document.getElementById('omega-minute-hand');
+            const omegaSecondHand = document.getElementById('omega-second-hand');
+            const dateBase = document.getElementById('date-text-base');
+            const dateCyclops = document.getElementById('date-text-cyclops');
+            const omegaDateText = document.getElementById('omega-date-text');
+
+            let lastBeatIndex = -1;
+
+            function updateWatch() {
+                const now = new Date();
+                const ms = now.getMilliseconds();
+                const sec = now.getSeconds();
+                const min = now.getMinutes();
+                const hr = now.getHours() % 12;
+                const day = now.getDate();
+
+                // Quantize second hand to 8 beats per second (28,800 vph)
+                const beatIndex = Math.floor(ms / 125); // 0..7
+                const smoothSec = sec + (beatIndex * 0.125);
+
+                if (beatIndex !== lastBeatIndex) {
+                    lastBeatIndex = beatIndex;
+                    playMechanicalTick();
+                }
+
+                const secAngle = smoothSec * 6;
+                const minAngle = (min * 6) + (sec * 0.1);
+                const hrAngle = (hr * 30) + (min * 0.5) + (sec * (0.5 / 60));
+
+                secondHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${secAngle})`);
+                minuteHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${minAngle})`);
+                hourHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${hrAngle})`);
+
+                omegaSecondHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${secAngle})`);
+                omegaMinuteHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${minAngle})`);
+                omegaHourHand.setAttribute('transform', `translate(${CX}, ${CY}) rotate(${hrAngle})`);
+
+                // Update Date Disc
+                const dayStr = String(day);
+                if (dateBase.textContent !== dayStr) {
+                    dateBase.textContent = dayStr;
+                    dateCyclops.textContent = dayStr;
+                    omegaDateText.textContent = dayStr;
+                }
+
+                requestAnimationFrame(updateWatch);
+            }
+
+            /* ---------------------------------------------------
+             * 4. INTERACTIVE 120-CLICK UNIDIRECTIONAL BEZEL
+             * --------------------------------------------------- */
+            const bezel = document.getElementById('bezel-rotator');
+            const watchSvg = document.getElementById('watch-svg');
+            let isDragging = false;
+            let bezelRotation = 0; // degrees (counter-clockwise <= 0)
+            let lastAngle = 0;
+            let lastClickStep = 0;
+
+            function getPointerAngle(clientX, clientY) {
+                const rect = watchSvg.getBoundingClientRect();
+                const scaleX = 416 / rect.width;
+                const scaleY = 416 / rect.height;
+                const px = 42 + (clientX - rect.left) * scaleX - CX;
+                const py = 122 + (clientY - rect.top) * scaleY - CY;
+                return Math.atan2(py, px) * (180 / Math.PI);
+            }
+
+            function applyBezelAngle(rawAngle) {
+                // Snap to 3-degree increments (120 clicks per full rotation)
+                const snapped = Math.round(rawAngle / 3) * 3;
+                const step = Math.round(snapped / 3);
+                if (step !== lastClickStep) {
+                    lastClickStep = step;
+                    playBezelClick();
+                }
+                bezelRotation = snapped;
+                bezel.style.transform = `rotate(${bezelRotation}deg)`;
+            }
+
+            function onPointerDown(e) {
+                isDragging = true;
+                const pt = e.touches ? e.touches[0] : e;
+                lastAngle = getPointerAngle(pt.clientX, pt.clientY);
+                document.getElementById('hint-pill').style.opacity = '0';
+            }
+
+            function onPointerMove(e) {
+                if (!isDragging) return;
+                const pt = e.touches ? e.touches[0] : e;
+                const currentAngle = getPointerAngle(pt.clientX, pt.clientY);
+                let delta = currentAngle - lastAngle;
+
+                // Normalize wrap-around
+                if (delta > 180) delta -= 360;
+                if (delta < -180) delta += 360;
+
+                // Unidirectional counter-clockwise feel (allow slight forward drag for usability or strict CCW)
+                if (delta < 0) {
+                    applyBezelAngle(bezelRotation + delta);
+                }
+                lastAngle = currentAngle;
+            }
+
+            function onPointerUp() {
+                isDragging = false;
+            }
+
+            bezel.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            bezel.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            // Reset Bezel to 12 o'clock (always rotates counter-clockwise)
+            document.getElementById('btn-reset-bezel').addEventListener('click', () => {
+                const mod = ((bezelRotation % 360) + 360) % 360;
+                if (mod === 0) return;
+
+                const targetRotation = bezelRotation - mod;
+                bezel.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+                bezelRotation = targetRotation;
+                lastClickStep = Math.round(targetRotation / 3);
+                bezel.style.transform = `rotate(${bezelRotation}deg)`;
+                playBezelClick();
+
+                const onResetDone = (e) => {
+                    if (e.propertyName !== 'transform') return;
+                    bezel.removeEventListener('transitionend', onResetDone);
+                    bezel.style.transition = 'none';
+                    bezelRotation = 0;
+                    lastClickStep = 0;
+                    bezel.style.transform = 'rotate(0deg)';
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            bezel.style.transition = 'transform 0.04s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                        });
+                    });
+                };
+                bezel.addEventListener('transitionend', onResetDone);
+            });
+
+            /* ---------------------------------------------------
+             * 5. CONTROLS: MODEL, COLORWAY, LUME MODE & SOUND
+             * --------------------------------------------------- */
+            const modelButtons = document.querySelectorAll('[data-set-model]');
+            modelButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const model = btn.getAttribute('data-set-model');
+                    document.body.classList.toggle('submariner-mode', model === 'submariner');
+                    document.body.classList.toggle('seamaster-mode', model === 'seamaster');
+                    modelButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            const colorwayButtons = document.querySelectorAll('[data-set-colorway]');
+            colorwayButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const cw = btn.getAttribute('data-set-colorway');
+                    document.body.setAttribute('data-colorway', cw);
+                    colorwayButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            const lumeBtn = document.getElementById('btn-lume');
+            lumeBtn.addEventListener('click', () => {
+                document.body.classList.toggle('lume-active');
+                lumeBtn.classList.toggle('active');
+            });
+
+            const soundBtn = document.getElementById('btn-sound');
+            const iconOff = document.getElementById('icon-sound-off');
+            const iconOn = document.getElementById('icon-sound-on');
+            soundBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundBtn.classList.toggle('active', soundEnabled);
+                iconOff.classList.toggle('hidden', soundEnabled);
+                iconOn.classList.toggle('hidden', !soundEnabled);
+                if (soundEnabled) ensureAudio();
+            });
+
+            // Initialize real-time loop
+            window.addEventListener('load', () => {
+                updateWatch();
+            });
+            // Also run immediately if load event has already fired
+            if (document.readyState === 'complete') {
+                updateWatch();
+            }
+        })();
+    </script>
+</body>
+</html>
